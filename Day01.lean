@@ -1,39 +1,23 @@
 import Std.Data.HashMap
 
 
-def mostFreq (xs : List Nat) : Nat :=
-  have freqMap := xs.foldr (fun (val map) => if map.contains val then map.insert val (map[val]! + 1) else map.insert val 1) ({} : Std.HashMap Nat Nat)
-  have mostFreq := freqMap.fold (fun (prev k v) => if v > prev.2 then (k , v) else prev) (0, 0)
-  mostFreq.1
+def top3 (xs : List Nat) (comp : Nat -> Nat -> Bool) : Nat × Nat × Nat :=
+  have freqMap := xs.foldl (fun (map val) => map.insert val (map.getD val 0 + 1)) ({} : Std.HashMap Nat Nat)
+  have sorted := freqMap.toList.mergeSort (fun a b => comp a.2 b.2)
 
-def leastFreq (xs : List Nat) : Nat :=
-  have freqMap := xs.foldr (fun (val map) => if map.contains val then map.insert val (map[val]! + 1) else map.insert val 1) ({} : Std.HashMap Nat Nat)
-  have leastFreq := freqMap.fold (fun (prev k v) => if v < prev.2 then (k , v) else prev) (0, xs.length + 1)
-  leastFreq.1
+  (sorted[0]!.1, sorted[1]!.1, sorted[2]!.1)
 
 def part1 (input : String) : Nat :=
   have lines := (((input.split "\n").map String.Slice.toNat?).filterMap (·)).toList
 
-  have first := mostFreq lines
-  have lines := lines.filter (fun x => x != first)
-  have second := mostFreq lines
-  have lines := lines.filter (fun x => x != second)
-  have third := mostFreq lines
-
-  first * second * third
+  have (a, b, c) := top3 lines ( · >= · )
+  a * b * c
 
 def part2 (input : String) : Nat :=
   have lines := (((input.split "\n").map String.Slice.toNat?).filterMap (·)).toList
 
-  have first := leastFreq lines
-  have lines := lines.filter (fun x => x != first)
-  have second := leastFreq lines
-  have lines := lines.filter (fun x => x != second)
-  have third := leastFreq lines
-
-  first * second * third
-
-
+  have (a, b, c) := top3 lines ( · <= · )
+  a * b * c
 
 def main : IO Unit := do
   let input ← (← IO.getStdin).readToEnd
