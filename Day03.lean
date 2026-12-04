@@ -22,18 +22,7 @@ def numSquaresFrom (row col : Nat) (grid : List (List Char)) : Nat :=
       state
     )
 
-def part1 (input : String) : Nat :=
-  let lines := (input.split "\n").toList.filter (!String.Slice.isEmpty ·)
-  let grid := lines.map (fun line => line.chars.toList)
-
-  Nat.fold grid.length (init := 0) (fun row _ state =>
-    let count := Nat.fold grid[row].length (init := 0) (fun col _ row_state =>
-      row_state + numSquaresFrom row col grid)
-
-
-    state + count)
-
-def part2 (input : String) : Nat :=
+def parse (input : String) : Std.HashSet (Int × Int) :=
   let cols := (input.toList.findIdx? (· == '\n')).get!
 
   let (_, trees) := (input.toList.filter (!Char.isWhitespace ·)).foldl (fun (idx, trees) c =>
@@ -45,6 +34,31 @@ def part2 (input : String) : Nat :=
       (idx + 1, trees)
     ) (0, ({} : Std.HashSet (Int × Int)))
 
+  trees
+
+def part1 (input : String) : Nat :=
+  let trees := parse input
+
+  trees.fold (init := 0) (fun state1 (row1, col1) =>
+    state1 + trees.fold (init := 0) (fun state2 (row2, col2) =>
+      if !(row1 == row2 && col1 < col2) then
+        state2
+      else
+        let side_length := col2 - col1
+        let p3 := (row1 + side_length, col1)
+        let p4 := (row1 + side_length, col1 + side_length)
+
+        if trees.contains p3 && trees.contains p4 then
+          state2 + 1
+        else
+          state2
+    )
+  )
+
+
+
+def part2 (input : String) : Nat :=
+  let trees := parse input
 
   trees.fold (init := 0) (fun state1 (row1, col1) =>
     state1 + trees.fold (init := 0) (fun state2 (row2, col2) =>
