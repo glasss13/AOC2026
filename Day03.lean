@@ -2,26 +2,6 @@ import Std.Data.HashSet
 
 def isTree (c : Char) : Bool := c == '#'
 
-def numSquaresFrom (row col : Nat) (grid : List (List Char)) : Nat :=
-  let distance := min (grid.length - row - 1) (grid[0]!.length - col - 1)
-
-  Nat.fold distance (init := 0) (fun i _ state =>
-    let tl := (row, col)
-    let tr := (row, col + i + 1)
-    let bl := (row + i + 1, col)
-    let br := (row + i + 1, col + i + 1)
-
-    let c_tl := grid[tl.1]![tl.2]!
-    let c_tr := grid[tr.1]![tr.2]!
-    let c_bl := grid[bl.1]![bl.2]!
-    let c_br := grid[br.1]![br.2]!
-
-    if isTree c_tl && isTree c_tr && isTree c_bl && isTree c_br then
-      state + 1
-    else
-      state
-    )
-
 def parse (input : String) : Std.HashSet (Int × Int) :=
   let cols := (input.toList.findIdx? (· == '\n')).get!
 
